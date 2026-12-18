@@ -172,7 +172,6 @@ const WorkspaceHome: React.FC = () => {
         <div className="glass-surface rounded-2xl shadow-sm border border-[var(--glass-border)] overflow-hidden">
           <div className="p-4 sm:p-6 border-b border-[var(--glass-border)] dark:border-gray-700 flex justify-between items-center">
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">Recent Tasks</h2>
-            <span className="text-sm font-medium text-primary/80 dark:text-primary/80 cursor-not-allowed">Coming Soon</span>
           </div>
           <div className="p-4">
             {data.recentTasks.length === 0 ? (

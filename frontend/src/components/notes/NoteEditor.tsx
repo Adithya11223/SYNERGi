@@ -11,7 +11,7 @@ import Image from "@tiptap/extension-image";
 import { useNotesStore } from "@/store/useNotesStore";
 import NoteToolbar from "./NoteToolbar";
 import { Input } from "@/components/ui/input";
-import { Pin, Star, Lock, Settings, FileText,Trash2, Hash, Save, FileImage, Presentation } from "lucide-react";
+import { Pin, Star, Lock, Settings, FileText,Trash2, Hash, Save, FileImage } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -90,17 +90,6 @@ export default function NoteEditor({ noteId }: NoteEditorProps) {
     toast.info("Select 'Save as PDF' in the print dialog.");
   };
 
-  const handleExportPPT = () => {
-    toast.promise(
-      new Promise(resolve => setTimeout(resolve, 2000)),
-      {
-        loading: 'Generating PowerPoint presentation...',
-        success: 'Presentation generated successfully! (Mock)',
-        error: 'Failed to generate presentation',
-      }
-    );
-  };
-
   const showWordCount = () => {
     const words = editor.getText().split(/\s+/).filter(w => w.length > 0).length;
     const chars = editor.getText().length;
@@ -175,9 +164,6 @@ export default function NoteEditor({ noteId }: NoteEditorProps) {
               </DropdownMenuItem>
               <DropdownMenuItem onClick={handleExportPDF}>
                 <FileText className="w-4 h-4 mr-2" /> Export as PDF
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={handleExportPPT}>
-                <Presentation className="w-4 h-4 mr-2" /> Export as PPT
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={showWordCount}>

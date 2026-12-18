@@ -93,26 +93,7 @@ export const useOnboardingStore = create<OnboardingState>()(
       education: [],
       hasWorkExperience: null,
       workExperience: [],
-      startupIdeas: [
-        {
-          id: "startup-12345",
-          name: "Nexus AI",
-          logo: "https://api.dicebear.com/7.x/shapes/svg?seed=Nexus",
-          shortDescription: "Automating customer support with empathetic AI agents.",
-          fullDescription: "Nexus AI is building the next generation of conversational agents that understand nuance and emotion, providing human-like support at scale.",
-          problemStatement: "Customer support is expensive and often frustrating for users who have to wait hours for simple resolutions.",
-          solution: "An LLM-powered support agent that resolves 80% of tier 1 support tickets instantly with high customer satisfaction.",
-          industry: "Artificial Intelligence / SaaS",
-          targetUsers: "Mid-to-large e-commerce and SaaS companies.",
-          stage: "Seed",
-          requiredSkills: ["React", "Python", "Machine Learning", "Prompt Engineering"],
-          hiringProcess: "Initial Screen -> Technical Interview -> Founder Chat",
-          location: "San Francisco, CA (or Remote)",
-          workType: "Hybrid",
-          openPositions: "3",
-          deadline: "2026-08-01",
-        }
-      ],
+      startupIdeas: [],
       skills: [],
       resume: {
         cv: '',
@@ -142,7 +123,15 @@ export const useOnboardingStore = create<OnboardingState>()(
     }),
     {
       name: 'onboarding-storage',
-      version: 2,
+      version: 3,
+      migrate: (persistedState: any) => {
+        if (persistedState && Array.isArray(persistedState.startupIdeas)) {
+          persistedState.startupIdeas = persistedState.startupIdeas.filter(
+            (idea: any) => idea?.id !== 'startup-12345'
+          );
+        }
+        return persistedState;
+      },
     }
   )
 );
