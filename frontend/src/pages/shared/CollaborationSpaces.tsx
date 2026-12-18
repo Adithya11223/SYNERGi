@@ -91,7 +91,7 @@ export default function CollaborationSpaces() {
               ? "You haven't created any startups yet, or you don't have active team members."
               : "You haven't been accepted into any startups yet."}
           </p>
-          <Button onClick={() => navigate(user?.role === "FOUNDER" ? "/founder/startups/create" : "/talent/startups")} className="w-full sm:w-auto">
+          <Button onClick={() => navigate(user?.role === "FOUNDER" ? "/founder/startups/create" : "/talent/browse")} className="w-full sm:w-auto">
             {user?.role === "FOUNDER" ? "Create Startup" : "Browse"}
           </Button>
         </div>

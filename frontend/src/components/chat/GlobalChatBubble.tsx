@@ -466,7 +466,8 @@ export default function GlobalChatBubble() {
   const handleOpenChat = (startupUuid: string) => {
     setIsPanelOpen(false);
     setIsStackVisible(false);
-    navigate(`/${user?.role.toLowerCase()}/workspace/${startupUuid}/chat`);
+    const rolePrefix = user?.role === 'FOUNDER' ? 'founder' : 'talent';
+    navigate(`/${rolePrefix}/workspace/${startupUuid}/chat`);
   };
 
   const handleSendReply = async (notification: StackedNotification, text: string) => {

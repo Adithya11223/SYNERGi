@@ -49,13 +49,13 @@ export default function ApplyToStartup() {
     if (id) {
       talentStartupService.getStartupDetails(id).then((data) => {
         if (!data) {
-          navigate("/talent/startups", { replace: true });
+          navigate("/talent/browse", { replace: true });
           return;
         }
         setStartup(data);
       }).catch(() => {
         toast.error("Failed to load startup details");
-        navigate("/talent/startups", { replace: true });
+        navigate("/talent/browse", { replace: true });
       });
       
       // Check if already applied

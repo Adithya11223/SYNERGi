@@ -5,6 +5,7 @@ import type { AppNotification } from '@/store/useNotificationStore';
 import { formatDistanceToNow, isValid } from 'date-fns';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
+import { getImageUrl } from '@/lib/utils';
 
 const safeFormatDistanceToNow = (dateVal: any) => {
   if (!dateVal) return '';
@@ -233,7 +234,7 @@ export const NotificationBell: React.FC = () => {
 
                           <div className="bg-black/30 w-9 h-9 rounded-full shrink-0 flex items-center justify-center overflow-hidden">
                             {notif.avatarUrl ? (
-                              <img src={notif.avatarUrl.startsWith('http') ? notif.avatarUrl : `http://localhost:1026${notif.avatarUrl}`} className="w-full h-full object-cover" alt="Avatar" />
+                              <img src={getImageUrl(notif.avatarUrl)} className="w-full h-full object-cover" alt="Avatar" />
                             ) : (
                               getIcon(notif.type)
                             )}

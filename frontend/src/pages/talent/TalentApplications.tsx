@@ -139,7 +139,7 @@ export default function TalentApplications() {
           </div>
           <h3 className="text-2xl font-bold tracking-tight mb-2">No applications yet</h3>
           <p className="text-slate-900 dark:text-slate-600 dark:text-white/80 max-w-md mx-auto mb-8">You haven't applied to any startups. Discover exciting ideas and send your first application!</p>
-          <Link to="/talent/startups">
+          <Link to="/talent/browse">
             <Button>Discover Startups</Button>
           </Link>
         </div>

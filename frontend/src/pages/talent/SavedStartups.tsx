@@ -47,7 +47,7 @@ export default function SavedStartups() {
           <h2 className="text-3xl font-bold tracking-tight flex items-center gap-2 text-slate-900 dark:text-white"><Bookmark className="w-8 h-8 text-primary" /> Saved Startups</h2>
           <p className="text-slate-900 dark:text-slate-600 dark:text-white/80 mt-2">Startups you have bookmarked for later review or to apply to.</p>
         </div>
-        <Link to="/talent/startups">
+        <Link to="/talent/browse">
           <Button variant="outline">
             Discover More
           </Button>
@@ -116,7 +116,7 @@ export default function SavedStartups() {
           </div>
           <h3 className="text-2xl font-bold tracking-tight mb-2">No saved startups yet</h3>
           <p className="text-slate-900 dark:text-slate-600 dark:text-white/80 max-w-md mx-auto mb-8">You haven't bookmarked any startup ideas yet. Start exploring and save the ones that catch your eye!</p>
-          <Link to="/talent/startups">
+          <Link to="/talent/browse">
             <Button>Explore Ideas</Button>
           </Link>
         </div>

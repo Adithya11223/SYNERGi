@@ -3,6 +3,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { User, MapPin } from "lucide-react";
 import { getImageUrl } from "@/lib/utils";
+import { useAuthStore } from "@/store/useAuthStore";
 
 interface PublicUserCardProps {
   user: {
@@ -19,11 +20,13 @@ interface PublicUserCardProps {
 }
 
 export function PublicUserCard({ user }: PublicUserCardProps) {
+  const currentUser = useAuthStore(state => state.user);
+  const rolePrefix = currentUser?.role === "FOUNDER" ? "founder" : "talent";
   const isFounder = user.role === "FOUNDER";
   
   return (
     <Link 
-      to={`/profile/${user.uuid}`}
+      to={`/${rolePrefix}/profile/${user.uuid}`}
       className="group rounded-xl border glass-card p-0 flex flex-col overflow-hidden hover:shadow-md transition-all duration-[var(--duration-smooth)] relative h-[380px]"
     >
       {/* Top abstract background */}

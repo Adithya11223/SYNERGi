@@ -8,9 +8,11 @@ import type { SearchFilter } from '@/store/useSearchStore';
 import { useGlobalSearch } from '@/hooks/useGlobalSearch';
 import type { SearchResult } from '@/hooks/useGlobalSearch';
 import { SearchResultItem } from './SearchResultItem';
+import { useAuthStore } from '@/store/useAuthStore';
 
 export function GlobalCommandPalette() {
   const navigate = useNavigate();
+  const user = useAuthStore(state => state.user);
   const { 
     isOpen, 
     setIsOpen, 
@@ -117,13 +119,19 @@ export function GlobalCommandPalette() {
   const handleSelect = (result: SearchResult) => {
     addRecentSearch(query);
     setIsOpen(false);
+    const rolePrefix = user?.role === 'FOUNDER' ? 'founder' : 'talent';
     
-    if (result.type === 'MESSAGE' && result.metadata?.roomUuid) {
-      // In the future, this might require specific routing if global message link is needed
-      // Currently, jump to dashboard workspace chat or specific space
-      navigate(`/founder/workspace/${result.metadata.roomUuid}`); // Hacky fallback
+    if (result.type === 'MESSAGE' && (result.metadata?.startupUuid || result.metadata?.roomUuid)) {
+      const wsId = result.metadata.startupUuid || result.metadata.roomUuid;
+      navigate(`/${rolePrefix}/workspace/${wsId}/chat`);
     } else if (result.url) {
-      navigate(result.url);
+      if (result.url.startsWith('/profile/')) {
+        navigate(`/${rolePrefix}${result.url}`);
+      } else if (result.url.startsWith('/startups/')) {
+        navigate(user?.role === 'FOUNDER' ? '/founder/browse' : `/talent${result.url}`);
+      } else {
+        navigate(result.url);
+      }
     }
   };
 

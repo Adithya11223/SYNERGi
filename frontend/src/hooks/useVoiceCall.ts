@@ -6,6 +6,7 @@ import { useCallStore } from '@/store/useCallStore';
 import { useWebSocket } from '@/hooks/useWebSocket';
 import AudioManager from '@/services/AudioManager';
 import { VoiceAnalyticsService } from '@/services/VoiceAnalyticsService';
+import { apiClient } from '@/lib/apiClient';
 
 export type CallState = 'IDLE' | 'INITIATED' | 'RINGING' | 'WAITING' | 'ACCEPTED' | 'CONNECTING' | 'NEGOTIATING' | 'ICE_GATHERING' | 'ICE_CONNECTED' | 'CONNECTED' | 'ON_HOLD' | 'MUTED' | 'RECONNECTING' | 'BUSY' | 'REJECTED' | 'CANCELLED' | 'FAILED' | 'TIMEOUT' | 'ENDED' | 'MISSED';
 
@@ -821,18 +822,13 @@ export function useVoiceCall() {
 
   const initiateCallByUsername = useCallback(async (username: string, workspaceId: string) => {
     try {
-        const token = await window.Clerk?.session?.getToken();
-        const res = await fetch(`http://localhost:1026/api/v1/users/search?username=${username}`, {
-            headers: { Authorization: `Bearer ${token}` }
-        });
-        if (res.ok) {
-            const data = await res.json();
-            if (data && data.length > 0) {
-                const target = data[0];
-                const peer: CallPeer = { uuid: target.uuid, name: target.fullName, profileUrl: target.avatarUrl };
-                initiateCall(peer, workspaceId);
-                return true;
-            }
+        const res = await apiClient.get('/users/search', { params: { username } });
+        const data = res.data;
+        if (Array.isArray(data) && data.length > 0) {
+            const target = data[0];
+            const peer: CallPeer = { uuid: target.uuid, name: target.fullName, profileUrl: target.avatarUrl };
+            initiateCall(peer, workspaceId);
+            return true;
         }
         return false;
     } catch(err) {

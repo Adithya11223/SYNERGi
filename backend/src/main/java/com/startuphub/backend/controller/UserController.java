@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 
@@ -20,6 +21,36 @@ public class UserController {
     private final UserRepository userRepository;
 
     private static final Pattern USERNAME_PATTERN = Pattern.compile("^[a-z0-9_]{4,20}$");
+
+    @GetMapping("/search")
+    public ResponseEntity<List<Map<String, String>>> searchByUsername(@RequestParam String username) {
+        if (username == null || username.trim().isEmpty()) {
+            return ResponseEntity.ok(List.of());
+        }
+        String clean = username.trim();
+        if (clean.startsWith("@")) {
+            clean = clean.substring(1);
+        }
+        if (clean.isEmpty()) {
+            return ResponseEntity.ok(List.of());
+        }
+
+        List<Map<String, String>> matches = userRepository.findByUsernameIgnoreCase(clean)
+                .map(List::of)
+                .orElseGet(() -> userRepository.findByFullNameContainingIgnoreCaseOrUsernameContainingIgnoreCase(
+                        username.trim(), username.trim().startsWith("@") ? username.trim().substring(1) : username.trim()))
+                .stream()
+                .filter(u -> u.getAccountStatus() == com.startuphub.backend.entity.enums.AccountStatus.ACTIVE)
+                .limit(10)
+                .map(u -> Map.of(
+                        "uuid", u.getUuid().toString(),
+                        "fullName", u.getFullName() != null ? u.getFullName() : "",
+                        "username", u.getUsername() != null ? u.getUsername() : "",
+                        "avatarUrl", u.getProfileImage() != null ? u.getProfileImage() : ""
+                ))
+                .toList();
+        return ResponseEntity.ok(matches);
+    }
 
     @GetMapping("/check-username")
     public ResponseEntity<Map<String, Boolean>> checkUsername(@RequestParam String username) {

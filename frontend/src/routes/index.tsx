@@ -1,7 +1,8 @@
 // @ts-nocheck
-import { createBrowserRouter, Navigate, Outlet } from "react-router-dom";
+import { createBrowserRouter, Navigate, Outlet, useParams } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
+import { useAuthStore } from "@/store/useAuthStore";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import WorkspaceLayout from "@/components/workspace/WorkspaceLayout";
 import { RootLayout } from "@/components/layout/RootLayout";
@@ -76,6 +77,20 @@ const withSuspense = (Component: any) => (
   </Suspense>
 );
 
+function RoleProfileRedirect() {
+  const { id } = useParams();
+  const role = useAuthStore(state => state.user?.role);
+  const prefix = role === "FOUNDER" ? "founder" : "talent";
+  return <Navigate to={id ? `/${prefix}/profile/${id}` : `/${prefix}/profile`} replace />;
+}
+
+function RoleStartupRedirect() {
+  const { id } = useParams();
+  const role = useAuthStore(state => state.user?.role);
+  if (role === "FOUNDER") return <Navigate to="/founder/browse" replace />;
+  return <Navigate to={id ? `/talent/startups/${id}` : "/talent/browse"} replace />;
+}
+
 export const router = createBrowserRouter([
   {
     element: <RootLayout />,
@@ -100,6 +115,11 @@ export const router = createBrowserRouter([
           { path: "talent", element: withSuspense(TalentFlow) },
         ]
       },
+
+      // Legacy/shared deep-link redirects (prevent 404s)
+      { path: "/profile/:id", element: <ProtectedRoute><RoleProfileRedirect /></ProtectedRoute> },
+      { path: "/u/:id", element: <ProtectedRoute><RoleProfileRedirect /></ProtectedRoute> },
+      { path: "/startups/:id", element: <ProtectedRoute><RoleStartupRedirect /></ProtectedRoute> },
 
       // Dashboard redirect
       {
@@ -163,6 +183,7 @@ export const router = createBrowserRouter([
               { path: "todo", element: withSuspense(GlobalTodoList) },
               { path: "notes", element: withSuspense(GlobalNotes) },
               { path: "browse", element: withSuspense(UnifiedBrowse) },
+              { path: "startups", element: <Navigate to="/talent/browse" replace /> },
               { path: "startups/:id", element: withSuspense(StartupDetails) },
               { path: "startups/:id/apply", element: withSuspense(ApplyToStartup) },
               { path: "bookmarks", element: withSuspense(SavedStartups) },

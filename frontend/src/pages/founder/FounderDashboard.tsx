@@ -20,20 +20,24 @@ interface AnalyticsData {
 export default function FounderDashboard() {
   const [data, setData] = useState<AnalyticsData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const navigate = useNavigate();
   const user = useAuthStore(state => state.user);
 
+  const fetchAnalytics = async () => {
+    setLoading(true);
+    setError(false);
+    try {
+      const res = await api.get<{ data: AnalyticsData }>('/analytics/founder');
+      setData(res.data.data);
+    } catch {
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const fetchAnalytics = async () => {
-      try {
-        const res = await api.get<{ data: AnalyticsData }>('/analytics/founder');
-        setData(res.data.data);
-      } catch (error) {
-        /* console.error removed */
-      } finally {
-        setLoading(false);
-      }
-    };
     fetchAnalytics();
   }, []);
 
@@ -63,7 +67,22 @@ export default function FounderDashboard() {
     );
   }
 
-  if (!data) return null;
+  if (error || !data) {
+    return (
+      <div className="p-8 flex flex-col items-center justify-center text-center space-y-4">
+        <h2 className="text-xl font-semibold text-foreground">Unable to load dashboard</h2>
+        <p className="text-sm text-muted-foreground max-w-md">
+          The server may be waking up. Please try again in a moment.
+        </p>
+        <button
+          onClick={fetchAnalytics}
+          className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="p-2 sm:p-4 lg:p-8 w-full max-w-[1920px] mx-auto space-y-4 sm:space-y-8">

@@ -18,18 +18,22 @@ export default function TalentDashboard() {
   const navigate = useNavigate();
   const [data, setData] = useState<TalentAnalyticsData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  const fetchAnalytics = async () => {
+    setLoading(true);
+    setError(false);
+    try {
+      const res = await api.get<{ data: TalentAnalyticsData }>('/analytics/talent');
+      setData(res.data.data);
+    } catch {
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const fetchAnalytics = async () => {
-      try {
-        const res = await api.get<{ data: TalentAnalyticsData }>('/analytics/talent');
-        setData(res.data.data);
-      } catch (error) {
-        /* console.error removed */
-      } finally {
-        setLoading(false);
-      }
-    };
     fetchAnalytics();
   }, []);
 
@@ -58,7 +62,22 @@ export default function TalentDashboard() {
     );
   }
 
-  if (!data) return null;
+  if (error || !data) {
+    return (
+      <div className="p-8 flex flex-col items-center justify-center text-center space-y-4">
+        <h2 className="text-xl font-semibold text-foreground">Unable to load dashboard</h2>
+        <p className="text-sm text-muted-foreground max-w-md">
+          The server may be waking up. Please try again in a moment.
+        </p>
+        <button
+          onClick={fetchAnalytics}
+          className="bg-primary hover:bg-primary/90 text-primary-foreground px-4 py-2 rounded-xl text-sm font-medium"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="p-0 sm:p-4 lg:p-8 w-full max-w-[1920px] mx-auto space-y-6 sm:space-y-8">
@@ -67,7 +86,7 @@ export default function TalentDashboard() {
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">Talent Dashboard</h2>
           <p className="text-slate-900 dark:text-slate-600 dark:text-white/80 mt-2">Overview of your applications and workspace activity.</p>
         </div>
-        <Link to="/talent/startups" className="bg-primary hover:bg-primary/90 text-primary-foreground px-4 py-2 rounded-xl text-sm font-medium interactive-glass-button">
+        <Link to="/talent/browse" className="bg-primary hover:bg-primary/90 text-primary-foreground px-4 py-2 rounded-xl text-sm font-medium interactive-glass-button">
           Browse
         </Link>
       </div>
@@ -75,7 +94,10 @@ export default function TalentDashboard() {
       <div className="grid grid-cols-1 xl:grid-cols-[1fr_380px] gap-6 sm:gap-8 items-start mt-6 sm:mt-8">
         <div className="flex flex-col gap-6 sm:gap-8 min-w-0">
           <div className="grid gap-4 sm:gap-6 grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(240px,1fr))]">
-            <div className="glass-surface p-4 sm:p-6 rounded-2xl shadow-sm border border-[var(--glass-border)]">
+            <div
+              className="glass-surface p-4 sm:p-6 rounded-2xl shadow-sm border border-[var(--glass-border)] cursor-pointer hover:border-primary interactive-glass"
+              onClick={() => navigate('/talent/applications')}
+            >
               <div className="flex flex-row items-center justify-between pb-2">
                 <h3 className="text-xs sm:text-sm font-medium text-foreground dark:text-slate-900 dark:text-white">Applications</h3>
                 <svg className="h-4 w-4 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -88,7 +110,10 @@ export default function TalentDashboard() {
               </div>
             </div>
             
-            <div className="glass-surface p-4 sm:p-6 rounded-2xl shadow-sm border border-[var(--glass-border)]">
+            <div
+              className="glass-surface p-4 sm:p-6 rounded-2xl shadow-sm border border-[var(--glass-border)] cursor-pointer hover:border-primary interactive-glass"
+              onClick={() => navigate('/talent/collaboration')}
+            >
               <div className="flex flex-row items-center justify-between pb-2">
                 <h3 className="text-xs sm:text-sm font-medium text-foreground dark:text-slate-900 dark:text-white">Workspaces</h3>
                 <svg className="h-4 w-4 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -101,7 +126,10 @@ export default function TalentDashboard() {
               </div>
             </div>
             
-            <div className="glass-surface p-4 sm:p-6 rounded-2xl shadow-sm border border-[var(--glass-border)]">
+            <div
+              className="glass-surface p-4 sm:p-6 rounded-2xl shadow-sm border border-[var(--glass-border)] cursor-pointer hover:border-primary interactive-glass"
+              onClick={() => navigate('/talent/todo')}
+            >
               <div className="flex flex-row items-center justify-between pb-2">
                 <h3 className="text-xs sm:text-sm font-medium text-foreground dark:text-slate-900 dark:text-white">My Tasks</h3>
                 <svg className="h-4 w-4 text-orange-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -114,7 +142,10 @@ export default function TalentDashboard() {
               </div>
             </div>
 
-            <div className="glass-surface p-4 sm:p-6 rounded-2xl shadow-sm border border-[var(--glass-border)]">
+            <div
+              className="glass-surface p-4 sm:p-6 rounded-2xl shadow-sm border border-[var(--glass-border)] cursor-pointer hover:border-primary interactive-glass"
+              onClick={() => navigate('/talent/collaboration')}
+            >
               <div className="flex flex-row items-center justify-between pb-2">
                 <h3 className="text-xs sm:text-sm font-medium text-foreground dark:text-slate-900 dark:text-white">Meetings</h3>
                 <svg className="h-4 w-4 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">

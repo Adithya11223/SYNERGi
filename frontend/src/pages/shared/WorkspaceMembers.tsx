@@ -138,10 +138,10 @@ export default function WorkspaceMembers() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="w-48 glass-surface">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem onClick={() => toast.info('Profile view coming soon')}>
+                        <DropdownMenuItem onClick={() => navigate(`/${user?.role === 'FOUNDER' ? 'founder' : 'talent'}/profile/${member.userUuid}`)}>
                           <User className="mr-2 h-4 w-4" /> View Profile
                         </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => navigator.clipboard.writeText(window.location.origin + `/u/${member.username || member.userUuid}`).then(() => toast.success('Profile link copied!'))}>
+                        <DropdownMenuItem onClick={() => navigator.clipboard.writeText(window.location.origin + `/${user?.role === 'FOUNDER' ? 'founder' : 'talent'}/profile/${member.userUuid}`).then(() => toast.success('Profile link copied!'))}>
                           <Copy className="mr-2 h-4 w-4" /> Copy Profile Link
                         </DropdownMenuItem>
                         {user?.uuid !== member.userUuid && (

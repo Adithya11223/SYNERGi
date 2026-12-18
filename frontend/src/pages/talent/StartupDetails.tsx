@@ -148,7 +148,7 @@ export default function StartupDetails() {
         
         {/* Top Nav */}
         <div className="absolute top-0 left-0 right-0 p-6 flex justify-between items-center z-10 max-w-6xl mx-auto">
-          <Link to="/talent/startups">
+          <Link to="/talent/browse">
             <Button variant="secondary" size="icon" className="rounded-full bg-transparent backdrop-blur hover:bg-transparent">
               <ArrowLeft className="w-5 h-5" />
             </Button>
