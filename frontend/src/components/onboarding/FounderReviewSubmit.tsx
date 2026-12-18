@@ -25,14 +25,14 @@ export default function FounderReviewSubmit({ onBack }: Props) {
         phoneNumber: personalInfo.phone,
         city: personalInfo.city,
         country: personalInfo.country,
-        role: user?.role,
+        role: "FOUNDER",
         education: education.map(e => `${e.highestQualification} in ${e.branch} from ${e.university} (${e.graduationYear})`),
         experience: hasWorkExperience ? workExperience.map(e => `${e.role} at ${e.companyName} (${e.years} years)`) : [],
         projects: startupIdeas.map(idea => `${idea.name}: ${idea.shortDescription}`)
       };
 
       await apiClient.put("/profile", payload);
-      updateUser({ isProfileComplete: true });
+      updateUser({ role: "FOUNDER", isProfileComplete: true });
       navigate("/founder/dashboard", { replace: true });
       resetStore();
     } catch (error) {

@@ -64,8 +64,10 @@ export default function CreateUsername() {
       // Redirect to dashboard based on role
       if (user?.role === "FOUNDER") {
         navigate("/founder/dashboard", { replace: true });
-      } else {
+      } else if (user?.role === "TALENT") {
         navigate("/talent/dashboard", { replace: true });
+      } else {
+        navigate("/onboarding/role", { replace: true });
       }
     } catch (error: any) {
       toast.error(error.response?.data?.message || "Failed to set username");

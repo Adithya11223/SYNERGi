@@ -27,7 +27,24 @@ export default function ProtectedRoute({ allowedRoles, children }: ProtectedRout
       authService.getMe()
         .then(res => {
           if (mounted && res.success) {
-            setUser(res.data);
+            const freshUser = res.data;
+            const currentUser = useAuthStore.getState().user;
+            const inOnboardingFlow =
+              location.pathname.startsWith("/onboarding/founder") ||
+              location.pathname.startsWith("/onboarding/talent");
+
+            // Preserve the role chosen in RoleSelection while onboarding is still in progress
+            // (the role is only persisted to the backend when onboarding submits PUT /profile).
+            if (
+              inOnboardingFlow &&
+              !freshUser.isProfileComplete &&
+              (!freshUser.role || freshUser.role === "USER") &&
+              (currentUser?.role === "FOUNDER" || currentUser?.role === "TALENT")
+            ) {
+              setUser({ ...freshUser, role: currentUser.role });
+            } else {
+              setUser(freshUser);
+            }
           }
         })
         .catch(() => {
@@ -81,14 +98,22 @@ export default function ProtectedRoute({ allowedRoles, children }: ProtectedRout
   if (backendUser.isProfileComplete && (isOnboardingRoute || isDashboardRoot)) {
     if (backendUser.role === "FOUNDER") {
       return <Navigate to="/founder/dashboard" replace />;
-    } else {
+    } else if (backendUser.role === "TALENT") {
       return <Navigate to="/talent/dashboard" replace />;
+    } else {
+      return <Navigate to="/onboarding/role" replace />;
     }
   }
 
   if (allowedRoles && allowedRoles.length > 0) {
     if (!allowedRoles.includes(backendUser.role)) {
-      return <Navigate to="/403" replace />;
+      if (backendUser.role === "FOUNDER") {
+        return <Navigate to="/founder/dashboard" replace />;
+      } else if (backendUser.role === "TALENT") {
+        return <Navigate to="/talent/dashboard" replace />;
+      } else {
+        return <Navigate to="/onboarding/role" replace />;
+      }
     }
   }
 

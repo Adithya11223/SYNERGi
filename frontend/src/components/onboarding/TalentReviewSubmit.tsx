@@ -31,11 +31,11 @@ export default function TalentReviewSubmit({ onBack }: Props) {
         githubUrl: resume.github,
         linkedinUrl: resume.linkedin,
         portfolioUrl: resume.portfolio,
-        role: user?.role
+        role: "TALENT"
       };
 
       await apiClient.put("/profile", payload);
-      updateUser({ isProfileComplete: true });
+      updateUser({ role: "TALENT", isProfileComplete: true });
       navigate("/talent/dashboard", { replace: true });
       resetStore();
     } catch (error) {
