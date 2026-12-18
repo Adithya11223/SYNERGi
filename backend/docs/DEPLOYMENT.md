@@ -41,3 +41,8 @@
 ## Backup Strategy
 - **Database:** Schedule daily `pg_dump` snapshots to off-site storage (AWS S3) using `pg_cron` or standard cron jobs.
 - **Files:** Ensure uploaded media (if stored locally) is backed up daily via `rsync`, or use cloud-native object storage (S3).
+
+## Current Production Stack
+- **Frontend:** Vercel (`https://syner-gi.vercel.app`, auto-deploys from `main`)
+- **Backend:** Render (`https://synergi-backend-9mfn.onrender.com`, Docker, auto-deploys from `main`)
+- **Database:** Neon PostgreSQL (`synergi-db`)
