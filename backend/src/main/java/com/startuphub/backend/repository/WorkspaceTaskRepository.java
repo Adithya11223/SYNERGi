@@ -13,6 +13,13 @@ public interface WorkspaceTaskRepository extends JpaRepository<WorkspaceTask, Lo
     
     @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"assignee", "reporter", "startup"})
     List<WorkspaceTask> findTop5ByStartupOrderByUpdatedAtDesc(Startup startup);
+
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"assignee", "reporter", "startup"})
+    List<WorkspaceTask> findTop5ByStartupInOrderByUpdatedAtDesc(List<Startup> startups);
+
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"assignee", "reporter", "startup"})
+    List<WorkspaceTask> findTop5ByAssigneeOrderByUpdatedAtDesc(com.startuphub.backend.entity.User assignee);
+
     Optional<WorkspaceTask> findByUuid(UUID uuid);
     int countByStartup(Startup startup);
     int countByAssignee(com.startuphub.backend.entity.User assignee);

@@ -5,9 +5,11 @@ import com.startuphub.backend.dto.response.TaskResponse;
 import com.startuphub.backend.entity.Startup;
 import com.startuphub.backend.entity.User;
 import com.startuphub.backend.entity.WorkspaceTask;
+import com.startuphub.backend.entity.enums.MeetingStatus;
 import com.startuphub.backend.entity.enums.WorkspaceMemberStatus;
 import com.startuphub.backend.exception.BadRequestException;
 import com.startuphub.backend.exception.ResourceNotFoundException;
+import com.startuphub.backend.repository.MeetingRepository;
 import com.startuphub.backend.repository.StartupRepository;
 import com.startuphub.backend.repository.UserRepository;
 import com.startuphub.backend.repository.WorkspaceMemberRepository;
@@ -28,6 +30,7 @@ public class DashboardService {
     private final UserRepository userRepository;
     private final WorkspaceMemberRepository workspaceMemberRepository;
     private final WorkspaceTaskRepository taskRepository;
+    private final MeetingRepository meetingRepository;
 
     @Transactional(readOnly = true)
     public DashboardOverviewResponse getOverview(String clerkId, UUID startupUuid) {
@@ -40,6 +43,8 @@ public class DashboardService {
 
         int activeTasks = taskRepository.countByStartup(startup);
         int teamSize = (int) workspaceMemberRepository.countByStartupAndStatus(startup, WorkspaceMemberStatus.ACTIVE);
+        int upcomingMeetings = meetingRepository.countByStartupAndStatusIn(
+                startup, List.of(MeetingStatus.SCHEDULED, MeetingStatus.ONGOING));
 
         List<TaskResponse> recentTasks = taskRepository.findTop5ByStartupOrderByUpdatedAtDesc(startup)
                 .stream().map(this::mapToResponse).collect(Collectors.toList());
@@ -51,7 +56,7 @@ public class DashboardService {
                 .logoUrl(startup.getLogoUrl())
                 .activeTaskCount(activeTasks)
                 .teamMemberCount(teamSize)
-                .upcomingMeetings(0) // placeholder — connect MeetingRepository for live count
+                .upcomingMeetings(upcomingMeetings)
                 .recentTasks(recentTasks)
                 .build();
     }

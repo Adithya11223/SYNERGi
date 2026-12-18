@@ -122,8 +122,8 @@ public class AnnouncementService {
     }
 
     // Helper methods
-    private User getUserByEmail(String email) {
-        return userRepository.findByEmail(email)
+    private User getUserByEmail(String clerkId) {
+        return userRepository.findByClerkId(clerkId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
     }
 

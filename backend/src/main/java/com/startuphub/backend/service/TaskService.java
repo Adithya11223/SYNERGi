@@ -33,16 +33,17 @@ public class TaskService {
     private final WorkspaceActivityLogRepository activityLogRepository;
 
     @Transactional(readOnly = true)
-    public List<TaskResponse> getTasks(String email, UUID startupUuid) {
-        Startup startup = getAuthorizedStartup(email, startupUuid);
+    public List<TaskResponse> getTasks(String clerkId, UUID startupUuid) {
+        Startup startup = getAuthorizedStartup(clerkId, startupUuid);
         return taskRepository.findByStartupOrderByUpdatedAtDesc(startup)
                 .stream().map(this::mapToResponse).collect(Collectors.toList());
     }
 
     @Transactional
-    public TaskResponse createTask(String email, UUID startupUuid, TaskRequest request) {
-        User reporter = userRepository.findByEmail(email).orElseThrow();
-        Startup startup = getAuthorizedStartup(email, startupUuid);
+    public TaskResponse createTask(String clerkId, UUID startupUuid, TaskRequest request) {
+        User reporter = userRepository.findByClerkId(clerkId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        Startup startup = getAuthorizedStartup(clerkId, startupUuid);
 
         User assignee = null;
         if (request.getAssigneeUuid() != null) {
@@ -68,9 +69,10 @@ public class TaskService {
     }
 
     @Transactional
-    public TaskResponse updateTask(String email, UUID startupUuid, UUID taskUuid, TaskRequest request) {
-        User user = userRepository.findByEmail(email).orElseThrow();
-        Startup startup = getAuthorizedStartup(email, startupUuid);
+    public TaskResponse updateTask(String clerkId, UUID startupUuid, UUID taskUuid, TaskRequest request) {
+        User user = userRepository.findByClerkId(clerkId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        Startup startup = getAuthorizedStartup(clerkId, startupUuid);
         WorkspaceTask task = taskRepository.findByUuid(taskUuid)
                 .orElseThrow(() -> new ResourceNotFoundException("Task not found"));
 
@@ -101,9 +103,10 @@ public class TaskService {
     }
     
     @Transactional
-    public void deleteTask(String email, UUID startupUuid, UUID taskUuid) {
-        User user = userRepository.findByEmail(email).orElseThrow();
-        Startup startup = getAuthorizedStartup(email, startupUuid);
+    public void deleteTask(String clerkId, UUID startupUuid, UUID taskUuid) {
+        User user = userRepository.findByClerkId(clerkId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        Startup startup = getAuthorizedStartup(clerkId, startupUuid);
         WorkspaceTask task = taskRepository.findByUuid(taskUuid)
                 .orElseThrow(() -> new ResourceNotFoundException("Task not found"));
                 
@@ -115,8 +118,9 @@ public class TaskService {
         taskRepository.delete(task);
     }
 
-    private Startup getAuthorizedStartup(String email, UUID startupUuid) {
-        User user = userRepository.findByEmail(email).orElseThrow();
+    private Startup getAuthorizedStartup(String clerkId, UUID startupUuid) {
+        User user = userRepository.findByClerkId(clerkId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         Startup startup = startupRepository.findByUuid(startupUuid).orElseThrow(() -> new ResourceNotFoundException("Startup not found"));
         if (!workspaceMemberRepository.existsByStartupAndUserAndStatus(startup, user, WorkspaceMemberStatus.ACTIVE)) {
             throw new BadRequestException("Unauthorized access to workspace");

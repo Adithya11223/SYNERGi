@@ -35,8 +35,8 @@ public class MeetingService {
     private final StartupRepository startupRepository;
     private final WorkspaceMemberRepository workspaceMemberRepository;
 
-    private User getUser(String email) {
-        return userRepository.findByEmail(email).orElseThrow(() -> new ResourceNotFoundException("User not found"));
+    private User getUser(String clerkId) {
+        return userRepository.findByClerkId(clerkId).orElseThrow(() -> new ResourceNotFoundException("User not found"));
     }
 
     private Startup getStartup(UUID startupUuid) {
@@ -45,7 +45,8 @@ public class MeetingService {
 
     private void checkWorkspaceAccess(Startup startup, User user) {
         if (!startup.getFounder().getId().equals(user.getId()) &&
-                workspaceMemberRepository.findByStartupAndUser(startup, user).isEmpty()) {
+                !workspaceMemberRepository.existsByStartupAndUserAndStatus(
+                        startup, user, com.startuphub.backend.entity.enums.WorkspaceMemberStatus.ACTIVE)) {
             throw new BadRequestException("You do not have access to this workspace");
         }
     }

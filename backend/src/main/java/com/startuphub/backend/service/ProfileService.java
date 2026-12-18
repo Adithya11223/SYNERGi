@@ -254,7 +254,8 @@ public class ProfileService {
         if (profile.getExperience() != null && !profile.getExperience().isEmpty()) fields++;
         if (profile.getProjects() != null && !profile.getProjects().isEmpty()) fields++;
         
-        if (user.getRole() == com.startuphub.backend.entity.enums.Role.USER) {
+        if (user.getRole() == com.startuphub.backend.entity.enums.Role.USER
+                || user.getRole() == com.startuphub.backend.entity.enums.Role.TALENT) {
             if (profile.getResumeUrl() != null && !profile.getResumeUrl().isEmpty()) fields++;
             if (profile.getPortfolioUrl() != null && !profile.getPortfolioUrl().isEmpty()) fields++;
         } else {
