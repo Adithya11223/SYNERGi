@@ -51,8 +51,11 @@ public class SubscriptionValidator {
             String[] parts = destination.split("/");
             if (parts.length >= 6 && "room".equals(parts[4])) {
                 try {
+                    UUID workspaceUuid = UUID.fromString(parts[1]);
                     UUID roomUuid = UUID.fromString(parts[5]);
-                    boolean isMember = chatMemberRepository.existsByRoomUuidAndUserId(roomUuid, user.getId());
+                    boolean inWorkspace = workspaceMemberRepository.existsByStartupUuidAndUserIdAndStatus(
+                            workspaceUuid, user.getId(), com.startuphub.backend.entity.enums.WorkspaceMemberStatus.ACTIVE);
+                    boolean isMember = inWorkspace && chatMemberRepository.existsByRoomUuidAndUserId(roomUuid, user.getId());
                     if (!isMember) {
                         log.warn("Unauthorized room receipts subscription: User {} tried to subscribe to {}", user.getUuid(), destination);
                         throw new SecurityException("Unauthorized room subscription");
@@ -70,7 +73,8 @@ public class SubscriptionValidator {
                 try {
                     UUID workspaceUuid = UUID.fromString(targetIdStr);
                     // WorkspaceMemberRepository existsByStartupUuidAndUserId
-                    boolean isMember = workspaceMemberRepository.existsByStartupUuidAndUserId(workspaceUuid, user.getId());
+                    boolean isMember = workspaceMemberRepository.existsByStartupUuidAndUserIdAndStatus(
+                            workspaceUuid, user.getId(), com.startuphub.backend.entity.enums.WorkspaceMemberStatus.ACTIVE);
                     if (!isMember) {
                         log.warn("Unauthorized workspace subscription: User {} tried to subscribe to {}", user.getUuid(), destination);
                         throw new SecurityException("Unauthorized workspace subscription");

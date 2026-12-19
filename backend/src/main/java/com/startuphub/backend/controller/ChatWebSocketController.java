@@ -89,8 +89,11 @@ public class ChatWebSocketController {
         }
 
         ChatMessage replyTo = null;
-        if (request.getReplyToMessageUuid() != null) {
-            replyTo = chatMessageRepository.findByUuid(UUID.fromString(request.getReplyToMessageUuid())).orElse(null);
+        if (request.getReplyToMessageUuid() != null && !request.getReplyToMessageUuid().isEmpty()) {
+            ChatMessage candidate = chatMessageRepository.findByUuid(UUID.fromString(request.getReplyToMessageUuid())).orElse(null);
+            if (candidate != null && candidate.getRoom().getId().equals(room.getId())) {
+                replyTo = candidate;
+            }
         }
 
         ChatMessage message = ChatMessage.builder()
@@ -118,7 +121,7 @@ public class ChatWebSocketController {
         if (request.getContent() == null || request.getContent().trim().isEmpty()) return;
 
         ChatMessage message = chatMessageRepository.findByUuid(UUID.fromString(request.getMessageUuid())).orElse(null);
-        if (message == null || message.isDeleted() || !message.getSender().getId().equals(sender.getId())) return;
+        if (message == null || message.isDeleted() || !message.getRoom().getId().equals(room.getId()) || !message.getSender().getId().equals(sender.getId())) return;
 
         // 15 minute edit rule
         if (ChronoUnit.MINUTES.between(message.getCreatedAt(), LocalDateTime.now()) > 15) return;
@@ -140,7 +143,7 @@ public class ChatWebSocketController {
         if (user == null || room == null || member == null) return;
 
         ChatMessage message = chatMessageRepository.findByUuid(UUID.fromString(request.getMessageUuid())).orElse(null);
-        if (message == null || message.isDeleted()) return;
+        if (message == null || message.isDeleted() || !message.getRoom().getId().equals(room.getId())) return;
 
         // Only original sender or Founder can delete
         if (!message.getSender().getId().equals(user.getId()) && member.getRole() != ChatRole.OWNER) {
@@ -178,7 +181,7 @@ public class ChatWebSocketController {
         if (user == null || room == null || member == null) return;
 
         ChatMessage message = chatMessageRepository.findByUuid(UUID.fromString(request.getMessageUuid())).orElse(null);
-        if (message == null || message.isDeleted()) return;
+        if (message == null || message.isDeleted() || !message.getRoom().getId().equals(room.getId())) return;
 
         // Replace or toggle reaction
         List<MessageReaction> userReactions = messageReactionRepository.findByMessage(message).stream()
@@ -277,11 +280,13 @@ public class ChatWebSocketController {
         log.info("Received messageDelivered for room {} message {}", roomUuid, request.getMessageUuid());
         if (!isAuthenticated(authentication)) return;
         User user = getUserByClerkId(authentication.getName());
-        if (user == null) return;
+        ChatRoom room = getRoom(roomUuid);
+        ChatMember member = getMember(room, user);
+        if (user == null || room == null || member == null) return;
 
         ChatMessage message = chatMessageRepository.findByUuid(UUID.fromString(request.getMessageUuid())).orElse(null);
-        if (message == null) {
-            log.warn("Message not found for uuid {}", request.getMessageUuid());
+        if (message == null || !message.getRoom().getId().equals(room.getId())) {
+            log.warn("Message not found or room mismatch for uuid {}", request.getMessageUuid());
             return;
         }
         
@@ -327,7 +332,10 @@ public class ChatWebSocketController {
 
         ChatMessage lastMessage = null;
         if (request.getMessageUuid() != null) {
-            lastMessage = chatMessageRepository.findByUuid(UUID.fromString(request.getMessageUuid())).orElse(null);
+            ChatMessage candidate = chatMessageRepository.findByUuid(UUID.fromString(request.getMessageUuid())).orElse(null);
+            if (candidate != null && candidate.getRoom().getId().equals(room.getId())) {
+                lastMessage = candidate;
+            }
         }
         
         if (lastMessage == null) {
@@ -428,7 +436,7 @@ public class ChatWebSocketController {
         if (member.getRole() != ChatRole.OWNER) return;
 
         ChatMessage message = chatMessageRepository.findByUuid(UUID.fromString(request.getMessageUuid())).orElse(null);
-        if (message == null || message.isDeleted()) return;
+        if (message == null || message.isDeleted() || !message.getRoom().getId().equals(room.getId())) return;
 
         message.setPinned(request.isPinned());
         chatMessageRepository.save(message);

@@ -229,7 +229,9 @@ public class ChatRoomService extends BaseChatService {
         if (memberUuids != null) {
             for (UUID mUuid : memberUuids) {
                 User mUser = userRepository.findByUuid(mUuid).orElse(null);
-                if (mUser != null && !mUser.getId().equals(user.getId()) && workspaceMemberRepository.findByStartupAndUser(startup, mUser).isPresent()) {
+                if (mUser != null && !mUser.getId().equals(user.getId())
+                        && workspaceMemberRepository.existsByStartupAndUserAndStatus(
+                                startup, mUser, com.startuphub.backend.entity.enums.WorkspaceMemberStatus.ACTIVE)) {
                     ChatMember cm = ChatMember.builder()
                             .room(groupRoom)
                             .user(mUser)
@@ -275,8 +277,7 @@ public class ChatRoomService extends BaseChatService {
         Startup startup = getStartup(startupUuid);
         checkWorkspaceAccess(startup, user);
 
-        ChatRoom room = chatRoomRepository.findByUuid(roomUuid)
-                .orElseThrow(() -> new ResourceNotFoundException("Room not found"));
+        ChatRoom room = getRoom(roomUuid, startupUuid);
 
         if (room.getType() != ChatRoomType.GROUP) {
             throw new BadRequestException("Only group rooms can be deleted");
@@ -312,8 +313,7 @@ public class ChatRoomService extends BaseChatService {
         Startup startup = getStartup(startupUuid);
         checkWorkspaceAccess(startup, user);
 
-        ChatRoom room = chatRoomRepository.findByUuid(roomUuid)
-                .orElseThrow(() -> new ResourceNotFoundException("Room not found"));
+        ChatRoom room = getRoom(roomUuid, startupUuid);
 
         if (room.getType() != ChatRoomType.GROUP) {
             throw new BadRequestException("Only group rooms can be updated");
@@ -362,8 +362,7 @@ public class ChatRoomService extends BaseChatService {
         Startup startup = getStartup(startupUuid);
         checkWorkspaceAccess(startup, user);
 
-        ChatRoom room = chatRoomRepository.findByUuid(roomUuid)
-                .orElseThrow(() -> new ResourceNotFoundException("Room not found"));
+        ChatRoom room = getRoom(roomUuid, startupUuid);
 
         if (room.getType() != ChatRoomType.GROUP && room.getType() != ChatRoomType.GENERAL) {
             throw new BadRequestException("Only groups and general chat can have an icon");
@@ -429,7 +428,7 @@ public class ChatRoomService extends BaseChatService {
         Startup startup = getStartup(startupUuid);
         checkWorkspaceAccess(startup, user);
 
-        ChatRoom room = chatRoomRepository.findByUuid(roomUuid).orElseThrow(() -> new ResourceNotFoundException("Room not found"));
+        ChatRoom room = getRoom(roomUuid, startupUuid);
         
         ChatMember currentMember = chatMemberRepository.findByRoomAndUser(room, user)
                 .orElseThrow(() -> new BadRequestException("You are not a member of this room"));
@@ -467,7 +466,7 @@ public class ChatRoomService extends BaseChatService {
         Startup startup = getStartup(startupUuid);
         checkWorkspaceAccess(startup, user);
 
-        ChatRoom room = chatRoomRepository.findByUuid(roomUuid).orElseThrow(() -> new ResourceNotFoundException("Room not found"));
+        ChatRoom room = getRoom(roomUuid, startupUuid);
         
         ChatMember currentMember = chatMemberRepository.findByRoomAndUser(room, user)
                 .orElseThrow(() -> new BadRequestException("You are not a member of this room"));
@@ -509,7 +508,7 @@ public class ChatRoomService extends BaseChatService {
         Startup startup = getStartup(startupUuid);
         checkWorkspaceAccess(startup, user);
 
-        ChatRoom room = chatRoomRepository.findByUuid(roomUuid).orElseThrow(() -> new ResourceNotFoundException("Room not found"));
+        ChatRoom room = getRoom(roomUuid, startupUuid);
         
         ChatMember currentMember = chatMemberRepository.findByRoomAndUser(room, user)
                 .orElseThrow(() -> new BadRequestException("You are not a member of this room"));

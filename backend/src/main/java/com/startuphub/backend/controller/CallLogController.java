@@ -5,6 +5,7 @@ import com.startuphub.backend.dto.response.CallLogResponse;
 import com.startuphub.backend.service.CallLogService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,7 +21,9 @@ public class CallLogController {
     @PostMapping
     public ResponseEntity<CallLogResponse> logCall(
             @PathVariable UUID workspaceId,
-            @RequestBody CallLogRequest request) {
+            @RequestBody CallLogRequest request,
+            Authentication authentication) {
+        callLogService.assertWorkspaceAccess(workspaceId, authentication.getName());
         return ResponseEntity.ok(callLogService.logCall(workspaceId, request));
     }
 
@@ -28,13 +31,17 @@ public class CallLogController {
     public ResponseEntity<List<CallLogResponse>> getCallHistory(
             @PathVariable UUID workspaceId,
             @PathVariable UUID user1Id,
-            @PathVariable UUID user2Id) {
+            @PathVariable UUID user2Id,
+            Authentication authentication) {
+        callLogService.assertWorkspaceAccess(workspaceId, authentication.getName());
         return ResponseEntity.ok(callLogService.getCallHistory(workspaceId, user1Id, user2Id));
     }
 
     @GetMapping
     public ResponseEntity<List<CallLogResponse>> getWorkspaceCalls(
-            @PathVariable UUID workspaceId) {
+            @PathVariable UUID workspaceId,
+            Authentication authentication) {
+        callLogService.assertWorkspaceAccess(workspaceId, authentication.getName());
         return ResponseEntity.ok(callLogService.getWorkspaceCalls(workspaceId));
     }
 }

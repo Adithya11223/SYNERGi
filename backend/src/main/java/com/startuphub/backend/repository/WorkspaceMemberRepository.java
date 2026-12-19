@@ -25,6 +25,9 @@ public interface WorkspaceMemberRepository extends JpaRepository<WorkspaceMember
     
     @org.springframework.data.jpa.repository.Query("SELECT COUNT(m) > 0 FROM WorkspaceMember m WHERE m.startup.uuid = :startupUuid AND m.user.id = :userId")
     boolean existsByStartupUuidAndUserId(@org.springframework.data.repository.query.Param("startupUuid") java.util.UUID startupUuid, @org.springframework.data.repository.query.Param("userId") Long userId);
+
+    @org.springframework.data.jpa.repository.Query("SELECT COUNT(m) > 0 FROM WorkspaceMember m WHERE m.startup.uuid = :startupUuid AND m.user.id = :userId AND m.status = :status")
+    boolean existsByStartupUuidAndUserIdAndStatus(@org.springframework.data.repository.query.Param("startupUuid") java.util.UUID startupUuid, @org.springframework.data.repository.query.Param("userId") Long userId, @org.springframework.data.repository.query.Param("status") WorkspaceMemberStatus status);
     
     @org.springframework.data.jpa.repository.Query("SELECT COUNT(m) > 0 FROM WorkspaceMember m WHERE m.startup.id = :startupId AND m.user.id = :userId")
     boolean existsByStartupIdAndUserId(@org.springframework.data.repository.query.Param("startupId") Long startupId, @org.springframework.data.repository.query.Param("userId") Long userId);

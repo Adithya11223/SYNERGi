@@ -5,9 +5,13 @@ import com.startuphub.backend.dto.response.CallLogResponse;
 import com.startuphub.backend.entity.CallLog;
 import com.startuphub.backend.entity.User;
 import com.startuphub.backend.entity.Startup;
+import com.startuphub.backend.entity.enums.WorkspaceMemberStatus;
+import com.startuphub.backend.exception.BadRequestException;
+import com.startuphub.backend.exception.ResourceNotFoundException;
 import com.startuphub.backend.repository.CallLogRepository;
 import com.startuphub.backend.repository.UserRepository;
 import com.startuphub.backend.repository.StartupRepository;
+import com.startuphub.backend.repository.WorkspaceMemberRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -22,6 +26,18 @@ public class CallLogService {
     private final CallLogRepository callLogRepository;
     private final UserRepository userRepository;
     private final StartupRepository startupRepository;
+    private final WorkspaceMemberRepository workspaceMemberRepository;
+
+    public void assertWorkspaceAccess(UUID workspaceId, String clerkId) {
+        Startup workspace = startupRepository.findByUuid(workspaceId)
+                .orElseThrow(() -> new ResourceNotFoundException("Workspace not found"));
+        User user = userRepository.findByClerkId(clerkId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        if (!workspace.getFounder().getId().equals(user.getId()) &&
+                !workspaceMemberRepository.existsByStartupAndUserAndStatus(workspace, user, WorkspaceMemberStatus.ACTIVE)) {
+            throw new BadRequestException("Unauthorized access to workspace call logs");
+        }
+    }
 
     public CallLogResponse logCall(UUID workspaceId, CallLogRequest request) {
         Startup workspace = startupRepository.findByUuid(workspaceId)

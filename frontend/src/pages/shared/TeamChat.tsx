@@ -155,10 +155,16 @@ export default function TeamChat() {
 
   // Fetched data is handled by React Query now.
 
-  // Load specific room details and messages when roomId changes
+  // Load specific room details and messages when workspaceId or roomId changes
   useEffect(() => {
+    setEditingMessage(null);
+    setIsGroupSettingsModalOpen(false);
+    setIsSearchSidebarOpen(false);
+    setHighlightedMessageId(null);
     if (workspaceId && roomId) {
       loadRoomAndMessages(workspaceId, roomId);
+    } else {
+      setActiveRoom(null);
     }
   }, [workspaceId, roomId]);
 

@@ -61,6 +61,7 @@ public abstract class BaseChatService {
     }
     
     protected ChatMember checkRoomAccess(ChatRoom room, User user) {
+        checkWorkspaceAccess(room.getStartup(), user);
         ChatMember member = chatMemberRepository.findByRoomAndUser(room, user).orElse(null);
         if (member == null) {
             throw new BadRequestException("Unauthorized access to chat room");

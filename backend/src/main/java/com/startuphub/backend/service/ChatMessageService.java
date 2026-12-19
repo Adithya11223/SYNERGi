@@ -163,8 +163,11 @@ public class ChatMessageService extends BaseChatService {
         }
 
         ChatMessage replyTo = null;
-        if (replyToMessageUuid != null) {
-            replyTo = chatMessageRepository.findByUuid(UUID.fromString(replyToMessageUuid)).orElse(null);
+        if (replyToMessageUuid != null && !replyToMessageUuid.isEmpty()) {
+            ChatMessage candidate = chatMessageRepository.findByUuid(UUID.fromString(replyToMessageUuid)).orElse(null);
+            if (candidate != null && candidate.getRoom().getId().equals(room.getId())) {
+                replyTo = candidate;
+            }
         }
 
         ChatMessage message = ChatMessage.builder()
@@ -419,7 +422,11 @@ public class ChatMessageService extends BaseChatService {
         checkWorkspaceAccess(startup, user);
 
         ChatRoom room = getRoom(roomUuid, startupUuid);
-        checkRoomAccess(room, user);
+        ChatMember member = checkRoomAccess(room, user);
+
+        if (member.getRole() != com.startuphub.backend.entity.enums.ChatRole.OWNER) {
+            throw new BadRequestException("Only the group owner can pin or unpin messages");
+        }
 
         ChatMessage message = chatMessageRepository.findByUuid(messageUuid)
                 .orElseThrow(() -> new ResourceNotFoundException("Message not found"));
