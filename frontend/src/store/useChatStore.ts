@@ -92,7 +92,14 @@ export const useChatStore = create<ChatState>()((set) => ({
     if (index >= 0) {
       // Update existing message (edit, delete, reaction, or replacing optimistic message)
       newMsgs = [...roomMsgs];
-      const mergedMessage = { ...newMsgs[index], ...message, status: 'sent' } as ChatMessageResponse;
+      const existing = newMsgs[index];
+      const mergedMessage = { ...existing, ...message, status: 'sent' } as ChatMessageResponse;
+      if ((!message.attachments || message.attachments.length === 0) && existing.attachments && existing.attachments.length > 0 && !message.isDeleted) {
+        mergedMessage.attachments = existing.attachments;
+      }
+      if ((!message.statuses || message.statuses.length === 0) && existing.statuses && existing.statuses.length > 0) {
+        mergedMessage.statuses = existing.statuses;
+      }
       
       // Enforce sender state transition if we are confirming an optimistic message
       if ((message as any).tempUuid && newMsgs[index].tempUuid === (message as any).tempUuid) {

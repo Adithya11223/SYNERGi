@@ -46,6 +46,22 @@ public class SubscriptionValidator {
                 }
             }
             // If it doesn't have a UUID as the second path component, it's a standard user destination, allow it.
+        } else if (destination.startsWith("/topic/workspace/")) {
+            // E.g. /topic/workspace/{workspaceUuid}/room/{roomUuid}/receipts
+            String[] parts = destination.split("/");
+            if (parts.length >= 6 && "room".equals(parts[4])) {
+                try {
+                    UUID roomUuid = UUID.fromString(parts[5]);
+                    boolean isMember = chatMemberRepository.existsByRoomUuidAndUserId(roomUuid, user.getId());
+                    if (!isMember) {
+                        log.warn("Unauthorized room receipts subscription: User {} tried to subscribe to {}", user.getUuid(), destination);
+                        throw new SecurityException("Unauthorized room subscription");
+                    }
+                } catch (IllegalArgumentException e) {
+                    log.error("Invalid UUID in workspace/room destination: {}", destination);
+                    throw new SecurityException("Invalid UUID in destination");
+                }
+            }
         } else if (destination.startsWith("/topic/workspace.")) {
             // E.g. /topic/workspace.{uuid}.presence
             String[] parts = destination.split("\\.");

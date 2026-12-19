@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useWebSocket } from '@/hooks/useWebSocket';
+import { getRtcConfiguration } from '@/hooks/useVoiceCall';
 import { useAuthStore } from '@/store/useAuthStore';
 import { toast } from 'sonner';
 
@@ -63,7 +64,11 @@ export const useWebRTC = (meetingUuid: string | undefined) => {
 
     // Create a new Peer Connection
     const createPeerConnection = useCallback((targetUuid: string, targetName: string, isInitiator: boolean) => {
-        const peer = new RTCPeerConnection(configuration);
+        const rtcConfig = getRtcConfiguration();
+        const fallbackIce = configuration.iceServers;
+        const peer = new RTCPeerConnection({
+            iceServers: rtcConfig?.iceServers?.length ? [...rtcConfig.iceServers, ...fallbackIce] : fallbackIce
+        });
         peersRef.current.set(targetUuid, peer);
 
         // Add local tracks to peer

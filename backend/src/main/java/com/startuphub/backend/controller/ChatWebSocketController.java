@@ -1,8 +1,10 @@
 package com.startuphub.backend.controller;
 
 import com.startuphub.backend.dto.request.*;
+import com.startuphub.backend.dto.response.AttachmentResponse;
 import com.startuphub.backend.dto.response.ChatMessageResponse;
 import com.startuphub.backend.dto.response.ChatNotificationResponse;
+import com.startuphub.backend.dto.response.MessageStatusResponse;
 import com.startuphub.backend.dto.response.ReactionResponse;
 import com.startuphub.backend.entity.User;
 import com.startuphub.backend.entity.chat.*;
@@ -12,6 +14,7 @@ import com.startuphub.backend.entity.enums.PresenceStatus;
 import com.startuphub.backend.entity.enums.ChatNotificationType;
 import com.startuphub.backend.listener.UserPresenceListener;
 import com.startuphub.backend.service.ChatNotificationService;
+import com.startuphub.backend.service.storage.StorageService;
 
 import com.startuphub.backend.repository.*;
 import lombok.RequiredArgsConstructor;
@@ -54,6 +57,7 @@ public class ChatWebSocketController {
     private final UserPresenceListener userPresenceListener;
     private final ChatNotificationRepository chatNotificationRepository;
     private final ChatNotificationService chatNotificationService;
+    private final StorageService storageService;
 
     @GetMapping("/api/v1/debug/ws-users")
     public List<String> getWsUsers() {
@@ -474,21 +478,42 @@ public class ChatWebSocketController {
                     .build());
         }
 
+        List<AttachmentResponse> attachments = (message.getAttachments() != null ? message.getAttachments() : new ArrayList<MessageAttachment>())
+                .stream()
+                .map(a -> AttachmentResponse.builder()
+                        .id(a.getUuid().toString())
+                        .url(storageService.generateSignedUrl(a.getFileUrl()))
+                        .fileName(a.getFileName())
+                        .mimeType(a.getFileType())
+                        .fileSize(a.getFileSize())
+                        .build())
+                .collect(Collectors.toList());
+
+        List<MessageStatusResponse> statuses = messageStatusRepository.findByMessage(message).stream()
+                .map(s -> MessageStatusResponse.builder()
+                        .userUuid(s.getUser().getUuid().toString())
+                        .deliveredAt(s.getDeliveredAt())
+                        .readAt(s.getReadAt())
+                        .build())
+                .collect(Collectors.toList());
+
         ChatMessageResponse response = ChatMessageResponse.builder()
                 .uuid(message.getUuid().toString())
                 .tempUuid(tempUuid)
                 .content(message.getContent())
                 .senderUuid(message.getSender().getUuid().toString())
                 .senderName(message.getSender().getFullName())
+                .senderUsername(message.getSender().getUsername())
                 .senderAvatarUrl(message.getSender().getProfileImage())
                 .senderRole(senderRole.name())
                 .isPinned(message.isPinned())
                 .isDeleted(message.isDeleted())
-                .isDeletedForMe(false) // Broadcast payload; frontend will check deletedBy array if needed, or we just rely on the REST API to filter it out on load. Wait, if we send isDeletedForMe=false, the person who deleted it might see it. So let's send it based on message.getDeletedByUsers(). Wait, we are broadcasting to everyone. So everyone gets the same response.
+                .isDeletedForMe(false) // Broadcast payload; REST API filters per-user deletes on load.
                 .isEdited(message.isEdited())
                 .createdAt(message.getCreatedAt())
                 .reactions(reactions)
-                .statuses(new ArrayList<>())
+                .attachments(attachments)
+                .statuses(statuses)
                 .replyToMessageUuid(message.getReplyTo() != null ? message.getReplyTo().getUuid().toString() : null)
                 .replyToContent(message.getReplyTo() != null ? message.getReplyTo().getContent() : null)
                 .replyToSenderName(message.getReplyTo() != null ? message.getReplyTo().getSender().getFullName() : null)

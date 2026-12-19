@@ -71,6 +71,8 @@ fetch("https://synergi.metered.live/api/v1/turn/credentials?apiKey=7add7bfd4d27f
     console.warn("Failed to fetch dynamic TURN credentials, using fallback config", err);
   });
 
+export const getRtcConfiguration = (): RTCConfiguration => STUN_SERVERS;
+
 export const CALL_TIMEOUT_MS = 30000;
 
 export function useVoiceCall() {

@@ -116,7 +116,7 @@ export default function TeamChat() {
     queryFn: async () => {
       if (!workspaceId) return [];
       const res = await apiClient.get(`/workspaces/${workspaceId}/calls`);
-      return res.data?.data || [];
+      return Array.isArray(res.data) ? res.data : (res.data?.data || []);
     },
     enabled: !!workspaceId && activeTab === 'calls'
   });
@@ -685,7 +685,15 @@ export default function TeamChat() {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-48">
                   {activeRoom.type === 'PRIVATE' ? (
-                    <DropdownMenuItem onClick={() => toast.info("Profile view coming soon")}>
+                    <DropdownMenuItem onClick={() => {
+                      const targetUuid = otherMemberUuid || workspaceMembers.find((m: any) => m.fullName === activeRoom.name)?.userUuid;
+                      if (!targetUuid) {
+                        toast.error("Could not find user profile.");
+                        return;
+                      }
+                      const basePath = user?.role === 'FOUNDER' ? '/founder' : '/talent';
+                      navigate(`${basePath}/profile/${targetUuid}`);
+                    }}>
                       View Profile
                     </DropdownMenuItem>
                   ) : (

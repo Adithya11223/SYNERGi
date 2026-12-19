@@ -26,11 +26,12 @@ let globalSubscriptionsAdded = false;
 export const disconnectWebSocket = () => {
   if (globalStompClient && globalIsConnected) {
     globalStompClient.deactivate();
-    globalIsConnected = false;
-    globalStompClient = null;
-    connectionPromise = null;
-    useChatStore.getState().setConnectionStatus(false);
   }
+  globalIsConnected = false;
+  globalStompClient = null;
+  connectionPromise = null;
+  globalSubscriptionsAdded = false;
+  useChatStore.getState().setConnectionStatus(false);
 };
 
 export function useWebSocket(workspaceId?: string, roomUuid?: string) {
@@ -53,13 +54,17 @@ export function useWebSocket(workspaceId?: string, roomUuid?: string) {
     }
 
     connectionPromise = new Promise((resolve) => {
+        globalSubscriptionsAdded = false;
         const client = new Client({
             webSocketFactory: () => new SockJS(SOCKET_URL),
             connectHeaders: { Authorization: `Bearer ${token}` },
-            beforeConnect: () => {
-                client.connectHeaders = {
-                    Authorization: `Bearer ${token}`
-                };
+            beforeConnect: async () => {
+                const freshToken = await window.Clerk?.session?.getToken();
+                if (freshToken) {
+                    client.connectHeaders = {
+                        Authorization: `Bearer ${freshToken}`
+                    };
+                }
             },
             reconnectDelay: 5000,
             heartbeatIncoming: 4000,
@@ -98,7 +103,7 @@ export function useWebSocket(workspaceId?: string, roomUuid?: string) {
                         case 'REMOVED':
                             dispatchNotification('MEMBER_REMOVED', 'Workspace Updated', `You were removed from ${body.startupName || 'a workspace'}`, {
                                 workspaceUuid: body.startupUuid,
-                                actionUrl: '/app/dashboard'
+                                actionUrl: '/dashboard'
                             });
                             window.dispatchEvent(new CustomEvent('workspace-removed', { detail: { startupUuid: body.startupUuid } }));
                             break;
@@ -106,7 +111,7 @@ export function useWebSocket(workspaceId?: string, roomUuid?: string) {
                             dispatchNotification('APPLICATION_RECEIVED', 'New Application', `New talent application received for ${body.startupName}`, {
                                 workspaceUuid: body.startupUuid,
                                 workspaceName: body.startupName,
-                                actionUrl: `/app/${body.startupUuid}/applications`
+                                actionUrl: '/founder/applications'
                             });
                             queryClient.invalidateQueries({ queryKey: ['startup-applications'] });
                             break;
@@ -114,7 +119,7 @@ export function useWebSocket(workspaceId?: string, roomUuid?: string) {
                             dispatchNotification('APPLICATION_ACCEPTED', 'Application Update', `Your application status was updated to ${body.status}`, {
                                 workspaceUuid: body.startupUuid,
                                 workspaceName: body.startupName,
-                                actionUrl: '/app/dashboard'
+                                actionUrl: '/dashboard'
                             });
                             queryClient.invalidateQueries({ queryKey: ['startup-applications'] });
                             break;
@@ -128,13 +133,13 @@ export function useWebSocket(workspaceId?: string, roomUuid?: string) {
                             break;
                         case 'NEW_JOB_OFFER':
                             dispatchNotification('NEW_JOB_OFFER', 'Job Offer Received', `${body.founderName} invited you to join ${body.startupName}`, {
-                                actionUrl: '/app/talent/job-offers'
+                                actionUrl: '/talent/job-offers'
                             });
                             queryClient.invalidateQueries({ queryKey: ['job-offers'] });
                             break;
                         case 'JOB_OFFER_REJECTED':
                             dispatchNotification('JOB_OFFER_REJECTED', 'Job Offer Rejected', `${body.talentName} has declined your invitation to join ${body.startupName}`, {
-                                actionUrl: '/app/founder/job-offers'
+                                actionUrl: '/founder/job-offers'
                             });
                             queryClient.invalidateQueries({ queryKey: ['job-offers'] });
                             break;
@@ -167,6 +172,7 @@ export function useWebSocket(workspaceId?: string, roomUuid?: string) {
 
         client.onDisconnect = () => {
             globalIsConnected = false;
+            globalSubscriptionsAdded = false;
             setConnectionStatus(false);
             connectionPromise = null;
         };
@@ -256,6 +262,17 @@ export function useWebSocket(workspaceId?: string, roomUuid?: string) {
                 } catch(e) { console.warn(e); }
             });
             subscriptions.current.set(`user_notif_${user.uuid}`, notifSub);
+
+            const notifSyncSub = globalStompClient.subscribe(`/topic/user.${user.uuid}.chat-notifications-sync`, (message) => {
+                try {
+                    const body = JSON.parse(message.body);
+                    if (body.notificationType === 'NOTIFICATIONS_READ' && body.roomUuid) {
+                        useChatStore.getState().resetUnreadCount(body.roomUuid);
+                    }
+                    useNotificationStore.getState().fetchNotifications();
+                } catch(e) { console.warn(e); }
+            });
+            subscriptions.current.set(`user_notif_sync_${user.uuid}`, notifSyncSub);
         }
 
         if (roomUuid && roomUuid !== 'undefined') {
@@ -315,6 +332,14 @@ export function useWebSocket(workspaceId?: string, roomUuid?: string) {
                 } catch(e) { console.warn(e); }
             });
             subscriptions.current.set(`room_${roomUuid}`, sub);
+
+            const messageUpdateSub = globalStompClient.subscribe(`/topic/room.${roomUuid}.messageUpdate`, (message) => {
+                try {
+                    const body = JSON.parse(message.body);
+                    addOrUpdateMessage(roomUuid, body);
+                } catch(e) { console.warn(e); }
+            });
+            subscriptions.current.set(`room_update_${roomUuid}`, messageUpdateSub);
             
             const receiptSub = globalStompClient.subscribe(`/topic/workspace/${workspaceId}/room/${roomUuid}/receipts`, (message) => {
                 try {
